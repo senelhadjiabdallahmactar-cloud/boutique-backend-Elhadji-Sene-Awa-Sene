@@ -1,0 +1,829 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API Gestion de Boutique",
+        "description": "Documentation de l'API REST pour l'application de gestion de boutique (catégories, produits, acheteurs, achats).",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000/api",
+            "description": "Serveur de développement local"
+        }
+    ],
+    "paths": {
+        "/acheteurs/{id}/acheter": {
+            "post": {
+                "tags": [
+                    "Achats"
+                ],
+                "summary": "Enregistrer un achat",
+                "description": "Enregistre un nouvel achat pour un acheteur donné : sélectionne un produit, une quantité et une date. Le prix du produit est figé au moment de l'achat, et le stock est automatiquement décrémenté.",
+                "operationId": "e2054940650e1c24d1729ca475694081",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de l'acheteur",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "produit_id",
+                                    "quantite",
+                                    "date_achat"
+                                ],
+                                "properties": {
+                                    "produit_id": {
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "quantite": {
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "date_achat": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-07-26"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Achat enregistré avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Rôle insuffisant"
+                    },
+                    "404": {
+                        "description": "Acheteur ou produit introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation ou stock insuffisant"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/acheteurs": {
+            "get": {
+                "tags": [
+                    "Acheteurs"
+                ],
+                "summary": "Lister les acheteurs",
+                "description": "Retourne la liste paginée des acheteurs, avec recherche possible par nom.",
+                "operationId": "3048d16a74d411acda3cbc100611d321",
+                "parameters": [
+                    {
+                        "name": "recherche",
+                        "in": "query",
+                        "description": "Filtre les acheteurs par nom",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des acheteurs récupérée avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Acheteurs"
+                ],
+                "summary": "Créer un acheteur",
+                "description": "Crée un nouvel acheteur. Réservé aux rôles gestionnaire et admin.",
+                "operationId": "f6a1f76165e42643d45d60f141ce6fa6",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nom",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Fatou Diop"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "fatou.diop@example.com"
+                                    },
+                                    "telephone": {
+                                        "type": "string",
+                                        "example": "77 123 45 67"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Acheteur créé avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Rôle insuffisant"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/acheteurs/{id}": {
+            "get": {
+                "tags": [
+                    "Acheteurs"
+                ],
+                "summary": "Détail d'un acheteur",
+                "description": "Retourne le détail d'un acheteur avec son historique d'achats complet.",
+                "operationId": "09860c055857cc04361e86f7c71d5d68",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de l'acheteur",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Acheteur trouvé"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "404": {
+                        "description": "Acheteur introuvable"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Acheteurs"
+                ],
+                "summary": "Modifier un acheteur",
+                "description": "Modifie un acheteur existant. Réservé aux rôles gestionnaire et admin.",
+                "operationId": "7711ae9ab9c69a6b4b86d82d763f187c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de l'acheteur",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nom",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Fatou Diop"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "fatou.diop@example.com"
+                                    },
+                                    "telephone": {
+                                        "type": "string",
+                                        "example": "77 123 45 67"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Acheteur modifié avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Rôle insuffisant"
+                    },
+                    "404": {
+                        "description": "Acheteur introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Acheteurs"
+                ],
+                "summary": "Supprimer un acheteur",
+                "description": "Supprime un acheteur. Refusé si des achats y sont rattachés. Réservé aux rôles gestionnaire et admin.",
+                "operationId": "9045802096d4fba8184cb073107e0eee",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de l'acheteur",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Acheteur supprimé avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Rôle insuffisant"
+                    },
+                    "404": {
+                        "description": "Acheteur introuvable"
+                    },
+                    "409": {
+                        "description": "Suppression impossible : des achats sont rattachés à cet acheteur"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/categories": {
+            "get": {
+                "tags": [
+                    "Catégories"
+                ],
+                "summary": "Lister les catégories",
+                "description": "Retourne la liste paginée des catégories, avec recherche possible par nom.",
+                "operationId": "fd346ca2a3db92af72505c9cf327969b",
+                "parameters": [
+                    {
+                        "name": "recherche",
+                        "in": "query",
+                        "description": "Filtre les catégories par nom (recherche partielle)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Numéro de la page à afficher",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des catégories récupérée avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Catégories"
+                ],
+                "summary": "Créer une catégorie",
+                "description": "Crée une nouvelle catégorie. Réservé aux rôles gestionnaire et admin.",
+                "operationId": "4ce53e714eb24fbdd4acb9706dbe7864",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nom"
+                                ],
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Électronique"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Appareils électroniques divers"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Catégorie créée avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Rôle insuffisant (employé non autorisé)"
+                    },
+                    "422": {
+                        "description": "Erreur de validation (nom manquant ou déjà utilisé)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/categories/{id}": {
+            "get": {
+                "tags": [
+                    "Catégories"
+                ],
+                "summary": "Détail d'une catégorie",
+                "description": "Retourne le détail d'une catégorie précise, avec le nombre de produits associés.",
+                "operationId": "b6acb3f1c6a43306ab6fb1c408542a8d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de la catégorie",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Catégorie trouvée"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "404": {
+                        "description": "Catégorie introuvable"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Catégories"
+                ],
+                "summary": "Modifier une catégorie",
+                "description": "Modifie une catégorie existante. Réservé aux rôles gestionnaire et admin.",
+                "operationId": "a9374f00e39c11b554a16e4f1c0c6a94",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de la catégorie",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nom"
+                                ],
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Électroménager"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Appareils pour la maison"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Catégorie modifiée avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Rôle insuffisant"
+                    },
+                    "404": {
+                        "description": "Catégorie introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Catégories"
+                ],
+                "summary": "Supprimer une catégorie",
+                "description": "Supprime une catégorie. Refusé si des produits y sont encore rattachés. Réservé aux rôles gestionnaire et admin.",
+                "operationId": "973cbeed53e164331725f7ceec9b7287",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de la catégorie",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Catégorie supprimée avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Rôle insuffisant"
+                    },
+                    "404": {
+                        "description": "Catégorie introuvable"
+                    },
+                    "409": {
+                        "description": "Suppression impossible : des produits sont rattachés à cette catégorie"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/produits": {
+            "get": {
+                "tags": [
+                    "Produits"
+                ],
+                "summary": "Lister les produits",
+                "description": "Retourne la liste paginée des produits, accessible sans authentification (catalogue public).",
+                "operationId": "8b52d87531fe38cafe96328a8f1dd064",
+                "parameters": [
+                    {
+                        "name": "recherche",
+                        "in": "query",
+                        "description": "Filtre les produits par nom",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des produits récupérée avec succès"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Produits"
+                ],
+                "summary": "Créer un produit",
+                "description": "Crée un nouveau produit. Réservé aux rôles gestionnaire et admin.",
+                "operationId": "334cf1dab5c82124f1c45a4555ed7795",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nom",
+                                    "prix",
+                                    "stock",
+                                    "categorie_id"
+                                ],
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Jus d'orange 1L"
+                                    },
+                                    "prix": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 1500
+                                    },
+                                    "stock": {
+                                        "type": "integer",
+                                        "example": 30
+                                    },
+                                    "categorie_id": {
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Jus 100% naturel"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Produit créé avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Rôle insuffisant"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/produits/{id}": {
+            "get": {
+                "tags": [
+                    "Produits"
+                ],
+                "summary": "Détail d'un produit",
+                "description": "Retourne le détail d'un produit, accessible sans authentification.",
+                "operationId": "9c5d60584961429a9c2a243463183cec",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant du produit",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Produit trouvé"
+                    },
+                    "404": {
+                        "description": "Produit introuvable"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Produits"
+                ],
+                "summary": "Modifier un produit",
+                "description": "Modifie un produit existant. Réservé aux rôles gestionnaire et admin.",
+                "operationId": "42c2896c9129639cbcb0094ebb631890",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant du produit",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nom",
+                                    "prix",
+                                    "stock",
+                                    "categorie_id"
+                                ],
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Jus d'orange 1L"
+                                    },
+                                    "prix": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 1600
+                                    },
+                                    "stock": {
+                                        "type": "integer",
+                                        "example": 25
+                                    },
+                                    "categorie_id": {
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Jus 100% naturel"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Produit modifié avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Rôle insuffisant"
+                    },
+                    "404": {
+                        "description": "Produit introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Produits"
+                ],
+                "summary": "Supprimer un produit",
+                "description": "Supprime un produit. Refusé si des achats y sont rattachés. Réservé aux rôles gestionnaire et admin.",
+                "operationId": "f9e972f1ce50047b09fd6db1ee1ec82d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant du produit",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Produit supprimé avec succès"
+                    },
+                    "401": {
+                        "description": "Non authentifié"
+                    },
+                    "403": {
+                        "description": "Rôle insuffisant"
+                    },
+                    "404": {
+                        "description": "Produit introuvable"
+                    },
+                    "409": {
+                        "description": "Suppression impossible : des achats sont rattachés à ce produit"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Achats",
+            "description": "Enregistrement des achats effectués par les acheteurs"
+        },
+        {
+            "name": "Acheteurs",
+            "description": "Gestion des acheteurs et de leur historique d'achats"
+        },
+        {
+            "name": "Catégories",
+            "description": "Gestion des catégories de produits"
+        },
+        {
+            "name": "Produits",
+            "description": "Gestion du catalogue de produits"
+        }
+    ]
+}
