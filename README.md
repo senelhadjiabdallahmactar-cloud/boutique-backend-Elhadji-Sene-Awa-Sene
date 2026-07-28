@@ -101,3 +101,6 @@ L'application est accessible sur `http://127.0.0.1:8000`.
 ## Repository lié
 
 Frontend React : https://github.com/senelhadjiabdallahmactar-cloud/boutique-frontend-Elhadji-Sene-Awa-Sene
+
+## Notes du binôme
+README relu et validé par Awa SENE.
